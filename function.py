@@ -36,7 +36,7 @@ MAX_LENGTH = 200
 # Since Streamlit re-runs the entire script upon every user interaction,
 # caching ensures the LSTM model, tokenizer, and NLTK downloads
 # are executed only once, saving significant memory and execution time.
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def load_all_model():
     # Dynamically check for required NLTK corpora and download them if missing.
     # This prevents the app from crashing on a new machine while avoiding redundant downloads.
