@@ -156,9 +156,9 @@ Reading and judging reviews by hand does not scale. A film studio, a streaming p
 | **Hard sentences** | On 8 hand-written tricky sentences, the training notebook reported 6 correct predictions. The mistakes were sentences that start negative and end positive |
 | **Saved files** | `models/model_sentiment_lstm.h5` (the network) and `models/IMDB_Sentiment_Tokenizer.joblib` (the tokenizer) |
 
-> ℹ️ The training numbers in this table come from the training notebook, which is not published yet (see "coming soon" above). The layer settings and the parameter count in the table were also checked directly in the saved model file.
+> ℹ️ The training numbers in this table come from the training notebook, which is not published yet (see "coming soon" above). The layer settings and the parameter count in the table were also checked directly in the saved model file. In addition, the scores that the saved model gives to the 8 hand-written sentences match the scores printed in the notebook exactly (to six decimal places), which confirms that `models/model_sentiment_lstm.h5` is the model that was trained in the notebook.
 
-> 🔎 **Independent sanity check.** As an extra check, the saved model was run on the 2,000 reviews of NLTK's `movie_reviews` corpus, which is a different collection of IMDB reviews. It reached **82.15% accuracy** there. Those reviews are longer and come from another collection, so this number is lower than the notebook's result. Read it as a sanity check, not as a benchmark.
+> 🔎 **Independent sanity check.** As an extra check, the saved model was run on the 2,000 reviews of NLTK's `movie_reviews` corpus, which is a different collection of IMDB reviews. It reached **81.70% accuracy** there. Those reviews are longer and come from another collection, so this number is lower than the notebook's result. Read it as a sanity check, not as a benchmark.
 
 ---
 
@@ -182,8 +182,8 @@ Reading and judging reviews by hand does not scale. A film studio, a streaming p
 
 **Batch file**
 1.  The user uploads a `.csv` or `.xlsx` file. Any earlier result is cleared.
-2.  The app reads the file into a table. If there is no `review` column, it shows an error and stops.
-3.  The **Analyze Entire Dataset** button appears. When it is clicked, rows with an empty review are removed, and the whole `review` column is converted to text and sent to the model in one call (Keras processes it in batches of 32 internally).
+2.  The app reads the file into a table. If there is no `review` column, it shows an error and stops. Otherwise it removes the rows whose review is empty or only spaces, and if no row is left, it shows a warning and stops.
+3.  The **Analyze Entire Dataset** button appears. When it is clicked, the whole `review` column is converted to text and sent to the model in one call (Keras processes it in batches of 32 internally).
 4.  Two new columns are added: `Sentiment` and `Confidence`.
 5.  The table is saved in session state, so it stays after other clicks.
 6.  The app shows the first 5 rows, the download button, and the two charts.
@@ -360,12 +360,13 @@ imdb-sentiment-lstm-streamlit/
 | 🧠 Analyzing sentiment... Please wait. | The single review is being analyzed |
 | Sentiment: Positive (green box) or Sentiment: Negative (red box), with the confidence score | The result of a single review |
 | ❌ Invalid dataset! Could not find a column named 'review'. | The uploaded file has no `review` column |
+| ⚠️ No valid reviews found in the 'review' column after removing empty rows. | Every review in the file is empty, so there is nothing to analyze and no analysis button is shown |
 | ⏳ Analyzing entire dataset... Please do not close this page. | The batch analysis is running |
 
 ### 🛑 Error Messages and What to Do
 | Message | Likely cause | What to do |
 | :--- | :--- | :--- |
-| ❌ **Value Error** | An invalid shape or value reached the model, for example a file in which every review is empty | Check the contents of the `review` column |
+| ❌ **Value Error** | An invalid shape or value reached the model | Check the contents of the `review` column |
 | ❌ **Type Error** | The input is not in the expected format | Check that the column holds text |
 | ❌ **Index Error** | The model returned an unexpected result | Try again with a shorter text or a smaller file |
 | ❌ **Key Error** | A required column or key is missing | Check the column names of the file |
@@ -377,7 +378,7 @@ imdb-sentiment-lstm-streamlit/
 
 ### 🩺 Common Problems
 * **The Analyze Entire Dataset button does not appear.** The uploaded file has no `review` column, or no file is uploaded. Read the error message under the uploader.
-* **The result has fewer rows than my file.** Rows with an empty `review` (an empty cell or only spaces) are removed before the analysis, because there is no text to judge. Compare the number of rows to find them. If every row is empty, the app shows a "Value Error" message.
+* **The result has fewer rows than my file.** Rows with an empty `review` (an empty cell or only spaces) are removed before the analysis, because there is no text to judge. Compare the number of rows to find them. If every row is empty, the app shows the warning "No valid reviews found in the 'review' column after removing empty rows" and does not offer the analysis button.
 * **My Excel data is not found.** Only the first sheet of an Excel file is read. Move the data to the first sheet.
 * **The table disappeared after I uploaded another file.** This is intended. A new upload clears the old result.
 * **The results look wrong for my text.** Check that the text is in English and about movies, and look at the confidence. Values close to 50% mean that the model is unsure.
