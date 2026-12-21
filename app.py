@@ -181,9 +181,9 @@ with tab_df:
     if df_input is not None:
 
         # Determine the file type based on the extension and read it into a Pandas DataFrame.
-        if df_input.name.endswith(".csv"):
+        if df_input.name.lower().endswith(".csv"):
             df = pd.read_csv(df_input)
-        elif df_input.name.endswith(".xlsx"):
+        elif df_input.name.lower().endswith(".xlsx"):
             df = pd.read_excel(df_input)
 
         # CRITICAL VALIDATION: Ensure the dataset contains the required target column.
@@ -191,7 +191,11 @@ with tab_df:
         if "review" not in df.columns:
             st.error("❌ Invalid dataset! Could not find a column named **'review'**. Please check your file and try again.")
         else:
-            # Extract the 'review' column, force convert all entries to strings (to handle nulls/numbers),
+            # Drop rows with missing or whitespace-only reviews and reset the index.
+            df = df.dropna(subset=["review"])
+            df = df[df["review"].astype(str).str.strip() != ""].reset_index(drop=True)
+
+            # Extract the 'review' column, cast entries to strings (e.g., to handle numeric values),
             # and convert it into a Python list for batch inference.
             df_text = df["review"].astype(str).to_list()
 
