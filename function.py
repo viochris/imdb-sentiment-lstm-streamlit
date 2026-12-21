@@ -64,7 +64,7 @@ tokenizer, model_lstm = load_all_model()
 
 # Initialize NLP text processing objects globally so they are ready to be used by the cleaning function.
 # Stopwords remove common meaningless words (e.g., 'the', 'and'),
-# while the Lemmatizer reduces words to their root form (e.g., 'running' -> 'run').
+# while the Lemmatizer reduces words to their singular base form (e.g., 'movies' -> 'movie').
 stop_words = set(stopwords.words("english"))
 lemmatizer = WordNetLemmatizer()
 
@@ -109,11 +109,11 @@ def clean_text(text: str) -> str:
 
     # 8. Filter stopwords and apply Lemmatization.
     # - It skips words that are in the 'stop_words' set (meaningless filler words like 'the', 'is').
-    # - It applies the WordNetLemmatizer to convert words to their root form (e.g., 'running' -> 'run', 'better' -> 'good').
+    # - It applies the WordNetLemmatizer (noun mode by default) to convert words to their singular base form (e.g., 'movies' -> 'movie').
     # NOTE: Ensure 'stop_words' and 'lemmatizer' are initialized globally before this function runs.
     cleaned_text = [lemmatizer.lemmatize(word) for word in words if word not in stop_words]
 
-    # 9. Reconstruct the list of cleaned, root words back into a single continuous string.
+    # 9. Reconstruct the list of cleaned, base-form words back into a single continuous string.
     return " ".join(cleaned_text)
 
 
