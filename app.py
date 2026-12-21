@@ -195,6 +195,10 @@ with tab_df:
             df = df.dropna(subset=["review"])
             df = df[df["review"].astype(str).str.strip() != ""].reset_index(drop=True)
 
+            if df.empty:
+                st.warning("No valid reviews found in the 'review' column after removing empty rows.")
+                st.stop()
+
             # Extract the 'review' column, cast entries to strings (e.g., to handle numeric values),
             # and convert it into a Python list for batch inference.
             df_text = df["review"].astype(str).to_list()
