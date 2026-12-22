@@ -73,7 +73,7 @@ with tab_text:
     )
 
     # Trigger the analysis only if the user has entered text AND clicked the button.
-    if text_input and process_btn:
+    if text_input.strip() and process_btn:
 
         # Display a loading spinner while the model performs inference.
         with st.spinner("🧠 Analyzing sentiment... Please wait."):
@@ -146,7 +146,7 @@ with tab_text:
 
     # Display an alert if the user attempts to analyze an empty text box.
     # This prevents backend prediction errors and enforces valid data input.
-    elif process_btn and not text_input:
+    elif process_btn and not text_input.strip():
         st.warning(
             "Action Required: Please enter a movie review before clicking the analyze button.",
             icon="⚠️"
@@ -155,7 +155,7 @@ with tab_text:
     # Display a default, idle state message when the application first loads or is cleared.
     # We use 'st.info' to provide a friendly, quick-start guide for new users,
     # outlining the simple two-step process to use the application.
-    elif not process_btn and not text_input:
+    elif not process_btn and not text_input.strip():
         st.info(
             "**Quick Start Guide:**\n"
             "1. Type your English movie review in the text box above.\n"
@@ -185,6 +185,16 @@ with tab_df:
             df = pd.read_csv(df_input)
         elif df_input.name.lower().endswith(".xlsx"):
             df = pd.read_excel(df_input)
+
+        # Determine the file type based on the extension and read it into a Pandas DataFrame.
+        try:
+            if df_input.name.lower().endswith(".csv"):
+                df = pd.read_csv(df_input)
+            elif df_input.name.lower().endswith(".xlsx"):
+                df = pd.read_excel(df_input)
+        except Exception as e:
+            st.error(f"❌ **File Error:** The file could not be read. \n\n_Details: {e}_")
+            st.stop()
 
         # CRITICAL VALIDATION: Ensure the dataset contains the required target column.
         # This prevents the application from crashing if a user uploads an incompatible file.
