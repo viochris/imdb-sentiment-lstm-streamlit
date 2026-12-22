@@ -65,7 +65,8 @@ tokenizer, model_lstm = load_all_model()
 # Initialize NLP text processing objects globally so they are ready to be used by the cleaning function.
 # Stopwords remove common meaningless words (e.g., 'the', 'and'),
 # while the Lemmatizer reduces words to their singular base form (e.g., 'movies' -> 'movie').
-stop_words = set(stopwords.words("english"))
+# Negation words are kept because they reverse the meaning (e.g., 'not good').
+stop_words = set(stopwords.words("english")) - {"no", "not", "nor"}
 lemmatizer = WordNetLemmatizer()
 
 
@@ -78,6 +79,13 @@ def clean_text(text: str) -> str:
     This pipeline removes noise (URLs, HTML tags, punctuation), normalizes the text,
     removes stopwords, and lemmatizes the remaining words to reduce the vocabulary size.
     """
+    # 0. Expand negation contractions before punctuation is removed (e.g., "isn't" becomes "is not").
+    # Without this, "isn't" turns into "isn t" and the negation is lost.
+    text = text.replace("’", "'")
+    text = re.sub(r"\bcan't\b", "can not", text, flags=re.IGNORECASE)
+    text = re.sub(r"\bwon't\b", "will not", text, flags=re.IGNORECASE)
+    text = re.sub(r"n't\b", " not", text, flags=re.IGNORECASE)
+
     # 1. Remove URLs and website links.
     # Links usually carry no sentiment value and only add noise to the model's vocabulary.
     text = re.sub(r"http\S+|www\.\S+", "", text)
