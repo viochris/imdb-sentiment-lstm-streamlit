@@ -72,7 +72,7 @@ with tab_text:
         key="btn_tab_text"
     )
 
-    # Trigger the analysis only if the user has entered text AND clicked the button.
+    # Trigger the analysis only if the user has entered non-empty text AND clicked the button.
     if text_input.strip() and process_btn:
 
         # Display a loading spinner while the model performs inference.
@@ -144,7 +144,7 @@ with tab_text:
                 else:
                     st.error(f"❌ **Unexpected System Error:** An unknown error occurred while running the LSTM model. \n\n_Details: {e}_")
 
-    # Display an alert if the user attempts to analyze an empty text box.
+    # Display an alert if the user attempts to analyze an empty or whitespace-only text box.
     # This prevents backend prediction errors and enforces valid data input.
     elif process_btn and not text_input.strip():
         st.warning(
@@ -180,13 +180,7 @@ with tab_df:
     # Proceed only if the user has successfully uploaded a file.
     if df_input is not None:
 
-        # Determine the file type based on the extension and read it into a Pandas DataFrame.
-        if df_input.name.lower().endswith(".csv"):
-            df = pd.read_csv(df_input)
-        elif df_input.name.lower().endswith(".xlsx"):
-            df = pd.read_excel(df_input)
-
-        # Determine the file type based on the extension and read it into a Pandas DataFrame.
+        # Safely determine the file type based on the extension and read it into a Pandas DataFrame.
         try:
             if df_input.name.lower().endswith(".csv"):
                 df = pd.read_csv(df_input)
