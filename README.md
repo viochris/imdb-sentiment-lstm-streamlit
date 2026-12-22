@@ -64,7 +64,7 @@ A star rating is easy to count, but the written part of a review is where people
 ## 🚀 How the App Works
 
 ### 🧹 1. Cleaning the Text
-Real reviews often contain things that do not help the model, such as web links, `<br />` tags, numbers, emojis, and stretched words like "soooo". The app removes or normalizes these, converts the text to lowercase, removes common English words known as stopwords, and applies lemmatization, which changes a word to its base form (for example, "movies" becomes "movie"). These are the same steps that were applied to the training data, so the model receives text in the form it already knows.
+Real reviews often contain things that do not help the model, such as web links, `<br />` tags, numbers, emojis, and stretched words like "soooo". The app first expands negative contractions ("isn't" becomes "is not"), then removes or normalizes the noise, converts the text to lowercase, removes common English words known as stopwords while keeping "no", "not", and "nor", and applies lemmatization, which changes a word to its base form (for example, "movies" becomes "movie"). These are the same steps that were applied to the training data, so the model receives text in the form it already knows.
 
 ### 🔢 2. Turning Words into Numbers
 A neural network cannot read words directly, so a tokenizer replaces each word with a number from a vocabulary of the 5,000 most frequent words, and any word outside that vocabulary is marked as unknown. Every review is then made exactly 200 numbers long, either by adding zeros in front of a short review or by keeping only the first 200 words of a long one.
@@ -95,16 +95,16 @@ flowchart TD
 
 ## 📊 Model Performance
 
-The model reached **88.18% accuracy** on a test set of 10,166 reviews that were not used to fit it. The data came from the IMDB Dataset of 50K Movie Reviews, extended with 830 synthetic reviews that were written to include harder cases such as sarcasm and praise that turns into criticism. Because similar synthetic sentences can appear in both the training and test parts, this figure may be slightly optimistic for completely new text.
+The model reached **88.47% accuracy** on a test set of 10,166 reviews that were not used to fit it. The data came from the IMDB Dataset of 50K Movie Reviews, extended with 830 synthetic reviews that were written to include harder cases such as sarcasm and praise that turns into criticism. Because similar synthetic sentences can appear in both the training and test parts, this figure may be slightly optimistic for completely new text.
 
 ### 🧪 Example Results from the App
 
 | Review | Sentiment | Confidence |
 | :--- | :---: | :---: |
-| *An absolute masterpiece. The acting was superb and the story kept me hooked from start to finish.* | Positive | 91.40% |
-| *This movie was a complete waste of time. The story made no sense and the acting was wooden.* | Negative | 82.86% |
-| *The first half was slow, but the second half turned out to be surprisingly good.* | Positive | 78.73% |
-| *It was not bad, not great either. Just an average movie for a lazy afternoon.* | Negative | 76.15% |
+| *An absolute masterpiece. The acting was superb and the story kept me hooked from start to finish.* | Positive | 95.00% |
+| *This movie was a complete waste of time. The story made no sense and the acting was wooden.* | Negative | 94.94% |
+| *The first half was slow, but the second half turned out to be surprisingly good.* | Positive | 80.73% |
+| *It was not bad, not great either. Just an average movie for a lazy afternoon.* | Negative | 85.42% |
 
 The last example shows an important point: the app has no "Neutral" option, so a review that a person would call average still receives one of the two labels.
 
@@ -118,11 +118,11 @@ The last example shows an important point: the app has no "Neutral" option, so a
 
 ### 😊 Positive Review
 ![Single Positive](assets/single_positive.png)
-*A clearly favorable review is shown in a green box, together with the text that was analyzed and a confidence score of 91.40%. In this example, words that praise the acting and the story all point in the same direction, which is the kind of review the model handles well.*
+*A clearly favorable review is shown in a green box, together with the text that was analyzed and a confidence score of 95.00%. In this example, words that praise the acting and the story all point in the same direction, which is the kind of review the model handles well.*
 
 ### 😞 Negative Review
 ![Single Negative](assets/single_negative.png)
-*A clearly unfavorable review is shown in a red box, so the difference between the two outcomes is visible at a glance. The score of 82.86% shows that the model leans clearly toward Negative for a review that complains about both the story and the acting.*
+*A clearly unfavorable review is shown in a red box, so the difference between the two outcomes is visible at a glance. The score of 94.94% shows that the model leans clearly toward Negative for a review that complains about both the story and the acting.*
 
 ### 📂 File Upload
 ![Batch Upload](assets/batch_upload.png)
@@ -134,7 +134,7 @@ The last example shows an important point: the app has no "Neutral" option, so a
 
 ### 📈 Dashboard
 ![Batch Dashboard](assets/batch_dashboard.png)
-*For the 20 sample reviews, the donut chart shows 55% positive and 45% negative, while the histogram shows how the confidence scores are spread. All of the confidence values fall between about 0.70 and 0.94, so the model was not sitting right at the decision line for any of these examples.*
+*For the 20 sample reviews, the donut chart shows 55% positive and 45% negative, while the histogram shows how the confidence scores are spread. All of the confidence values fall between about 0.81 and 0.96, so the model was not sitting right at the decision line for any of these examples.*
 
 ---
 
@@ -223,7 +223,7 @@ This project turns a trained sentiment model into an application that can be use
 ---
 
 ## ⚠️ System Limitations
-* **Negations are lost.** The stopword list removes words such as "not" and "no", so "This movie is not good" is read the same as "This movie is good" and is labeled Positive. Short reviews that depend on a negation should be checked by hand. This happens because the model never sees the word that reverses the meaning. It is the most important weakness to keep in mind when reading short reviews.
+* **Short reviews and negations are unreliable.** The words "no", "not", and "nor" are kept during cleaning, but keeping them does not guarantee that the model understands them. For example, "This movie is not good" is still labeled Positive with a confidence of 50.80%, which is close to a coin flip, and even "This movie is good" reaches only 55.34%. Very short inputs give the model little to work with, so write complete sentences and treat any score near 50% as undecided.
 * **Only two classes.** Neutral and mixed opinions are still forced into Positive or Negative. A review that praises and criticizes a movie in equal measure will still be placed on one side, sometimes with fairly high confidence. For that reason, the donut chart should be read as a split between two labels and not as a full picture of audience opinion.
 * **Difficult writing styles.** Sarcasm and reviews that begin negatively but end positively (or the reverse) can be misjudged. Sarcasm uses positive words to express a negative view, and a change of opinion halfway through a review requires the model to weigh both parts correctly. A human reader is still better at catching these cases.
 * **English movie reviews only.** The model was trained for this kind of text, so results for other languages, products, or services are not reliable. The cleaning step also removes characters that are not English letters, which can leave little useful text from other languages. A confident label on such input should not be trusted.
@@ -233,7 +233,7 @@ This project turns a trained sentiment model into an application that can be use
 ---
 
 ## 🔮 Future Work
-* **Keep negation words** during cleaning and retrain the model, so that "good" and "not good" can be told apart. This would mean removing words like "not" and "no" from the stopword list and preparing the training data again with the new rule. The new model should then be tested specifically on pairs of sentences that differ only by a negation.
+* **Improve short and negated sentences** by adding short reviews to the training data, including pairs that differ only by a negation such as "good" and "not good". The model learned mostly from longer reviews, which may be why very short inputs receive scores close to 50%. A new model should be tested on these pairs before it replaces the current one. There is no guarantee that this will solve every case, so the comparison has to be measured.
 * **Add a Neutral or Mixed class** for reviews that contain both praise and criticism. This would need training examples that carry the new label, since the current model only learned two answers. It would make the summary more faithful for reviews that are not clearly on one side.
 * **Explain each prediction** by highlighting the words that pushed the score up or down. Users could then see why a review received its label and notice when the model relied on the wrong words. This would also help in deciding which limitation to fix first.
 * **Let users choose the column and sheet**, so that files do not have to follow one fixed format. Two simple selection boxes after the upload would be enough for this. Users could then analyze an existing export without renaming headers or moving sheets first.
