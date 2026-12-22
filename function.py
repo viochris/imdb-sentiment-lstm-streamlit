@@ -79,49 +79,49 @@ def clean_text(text: str) -> str:
     This pipeline removes noise (URLs, HTML tags, punctuation), normalizes the text,
     removes stopwords, and lemmatizes the remaining words to reduce the vocabulary size.
     """
-    # 0. Expand negation contractions before punctuation is removed (e.g., "isn't" becomes "is not").
+    # 1. Expand negation contractions before punctuation is removed (e.g., "isn't" becomes "is not").
     # Without this, "isn't" turns into "isn t" and the negation is lost.
     text = text.replace("’", "'")
     text = re.sub(r"\bcan't\b", "can not", text, flags=re.IGNORECASE)
     text = re.sub(r"\bwon't\b", "will not", text, flags=re.IGNORECASE)
     text = re.sub(r"n't\b", " not", text, flags=re.IGNORECASE)
 
-    # 1. Remove URLs and website links.
+    # 2. Remove URLs and website links.
     # Links usually carry no sentiment value and only add noise to the model's vocabulary.
     text = re.sub(r"http\S+|www\.\S+", "", text)
 
-    # 2. Remove HTML tags (e.g., '<br />').
+    # 3. Remove HTML tags (e.g., '<br />').
     # IMDB reviews often contain raw HTML. We replace them with a space instead of
     # an empty string to prevent accidentally merging two separate words together.
     text = re.sub(r"<.*?>", " ", text)
 
-    # 3. Remove all non-alphabetical characters.
+    # 4. Remove all non-alphabetical characters.
     # This strips out numbers, emojis, and punctuation marks, leaving only letters (a-z, A-Z) and spaces.
     text = re.sub(r"[^a-zA-Z\s]", " ", text)
 
-    # 4. Normalize elongated words (e.g., 'sooooo' becomes 'soo', 'greaaaat' becomes 'greaat').
+    # 5. Normalize elongated words (e.g., 'sooooo' becomes 'soo', 'greaaaat' becomes 'greaat').
     # This reduces out-of-vocabulary (OOV) words by capping consecutive repeating characters to a maximum of two.
     text = re.sub(r"(.)\1{2,}", r"\1\1", text)
 
-    # 5. Convert the entire text to lowercase for case-insensitivity.
+    # 6. Convert the entire text to lowercase for case-insensitivity.
     # We also strip any leading or trailing whitespaces from the string.
     text = text.lower().strip()
 
-    # 6. Remove multiple consecutive spaces.
+    # 7. Remove multiple consecutive spaces.
     # The previous regex replacements often leave behind double or triple spaces.
     # This ensures only a single space exists between words.
     text = re.sub(r"\s+", " ", text)
 
-    # 7. Tokenize the cleaned string into a list of individual words.
+    # 8. Tokenize the cleaned string into a list of individual words.
     words = text.split()
 
-    # 8. Filter stopwords and apply Lemmatization.
+    # 9. Filter stopwords and apply Lemmatization.
     # - It skips words that are in the 'stop_words' set (meaningless filler words like 'the', 'is').
     # - It applies the WordNetLemmatizer (noun mode by default) to convert words to their singular base form (e.g., 'movies' -> 'movie').
     # NOTE: Ensure 'stop_words' and 'lemmatizer' are initialized globally before this function runs.
     cleaned_text = [lemmatizer.lemmatize(word) for word in words if word not in stop_words]
 
-    # 9. Reconstruct the list of cleaned, base-form words back into a single continuous string.
+    # 10. Reconstruct the list of cleaned, base-form words back into a single continuous string.
     return " ".join(cleaned_text)
 
 
